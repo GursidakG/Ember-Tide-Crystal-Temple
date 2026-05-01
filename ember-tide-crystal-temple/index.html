@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ember & Tide: Crystal Temple</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="game-app">
+      <header class="game-header" aria-label="Game header">
+        <a class="brand" href="#play" aria-label="Ember and Tide">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <path d="M32 5 55 18v27L32 59 9 45V18L32 5Z" />
+              <path d="M24 42c7-3 8-13 8-23 4 8 8 14 8 20 0 7-4 11-8 11-3 0-6-2-8-8Z" />
+            </svg>
+          </span>
+          <span>Ember & Tide</span>
+        </a>
+        <nav class="nav-links" aria-label="Game sections">
+          <a href="#play">Play</a>
+          <a href="#heroes">Heroes</a>
+          <a href="#world">World</a>
+        </nav>
+        <button class="icon-button" id="settingsButton" type="button" aria-label="Open settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z" />
+            <path d="m19.4 15 .7 1.4-1.9 3.2-1.6-.1a7.8 7.8 0 0 1-1.4.8l-.8 1.4h-3.8l-.8-1.4a7.8 7.8 0 0 1-1.4-.8l-1.6.1-1.9-3.2.7-1.4a7.6 7.6 0 0 1 0-1.7l-.7-1.4 1.9-3.2 1.6.1c.4-.3.9-.6 1.4-.8l.8-1.4h3.8l.8 1.4c.5.2 1 .5 1.4.8l1.6-.1 1.9 3.2-.7 1.4c.1.6.1 1.1 0 1.7Z" />
+          </svg>
+        </button>
+        <button class="icon-button" id="soundToggle" type="button" aria-label="Toggle sound" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4Z" />
+            <path d="M16 8c1.3 1.1 2 2.4 2 4s-.7 2.9-2 4" />
+            <path d="M19 5a9 9 0 0 1 0 14" />
+          </svg>
+        </button>
+      </header>
+
+      <main>
+        <section class="play-layout" id="play" aria-label="Playable game">
+          <aside class="command-panel">
+            <p class="eyebrow">Crystal Temple</p>
+            <h1>Two elements. One glowing escape.</h1>
+            <p class="lead">
+              Swap heroes, split the crystal route, and reach the portal before the temple timer burns down.
+            </p>
+
+            <div class="hero-switcher" aria-label="Active hero">
+              <button class="hero-chip active" id="waterHeroButton" type="button" data-hero="water">
+                <span class="mini-avatar water-avatar" aria-hidden="true"></span>
+                <span>
+                  <strong>Tide</strong>
+                  <small>Water paths</small>
+                </span>
+              </button>
+              <button class="hero-chip" id="fireHeroButton" type="button" data-hero="fire">
+                <span class="mini-avatar fire-avatar" aria-hidden="true"></span>
+                <span>
+                  <strong>Ember</strong>
+                  <small>Lava paths</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="action-row">
+              <button class="primary-action" id="startButton" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z" /></svg>
+                Play
+              </button>
+              <button class="secondary-action" id="resetButton" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v6h6" /></svg>
+                Retry
+              </button>
+            </div>
+
+            <div class="mission-board" aria-label="Mission progress">
+              <div>
+                <span>Temple</span>
+                <strong>Moonstone Gate</strong>
+              </div>
+              <div>
+                <span>Route</span>
+                <strong>Split paths</strong>
+              </div>
+              <div>
+                <span>Goal</span>
+                <strong>8 crystals</strong>
+              </div>
+            </div>
+          </aside>
+
+          <section class="stage-card" aria-label="Game stage">
+            <div class="hud" aria-live="polite">
+              <div class="hud-pill score-pill">
+                <span>Score</span>
+                <strong id="score">0</strong>
+              </div>
+              <div class="hud-pill">
+                <span>Crystals</span>
+                <strong id="crystals">0/8</strong>
+              </div>
+              <div class="hud-pill timer-pill">
+                <span>Time</span>
+                <strong id="timer">90</strong>
+              </div>
+            </div>
+
+            <div class="canvas-frame">
+              <canvas id="gameCanvas" width="960" height="540" aria-label="Elemental cooperative platform game"></canvas>
+              <div class="start-overlay" id="startOverlay">
+                <div class="overlay-card">
+                  <span class="overlay-gem" aria-hidden="true"></span>
+                  <h2 id="overlayTitle">Ready for the temple?</h2>
+                  <p id="overlayText">Collect every crystal, match each hero to the right terrain, and open the portal.</p>
+                  <button class="primary-action compact" id="overlayStart" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z" /></svg>
+                    Start
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-footer">
+              <p class="status-banner" id="statusBanner">The temple is waiting.</p>
+              <div class="progress-track" aria-label="Portal progress">
+                <span id="progressBar"></span>
+              </div>
+            </div>
+
+            <div class="touch-controls" aria-label="Touch controls">
+              <button type="button" data-control="left" aria-label="Move left">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+              </button>
+              <button type="button" data-control="right" aria-label="Move right">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+              </button>
+              <button class="jump-button" type="button" data-control="jump" aria-label="Jump">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7h4v7h6v-7h4l-7-7Z" /></svg>
+              </button>
+              <button class="switch-button" type="button" data-control="switch" aria-label="Switch hero">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l-3-3" /><path d="M17 17H7l3 3" /><path d="M17 7a5 5 0 0 1 0 10" /><path d="M7 17A5 5 0 0 1 7 7" /></svg>
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <section class="info-section" id="heroes" aria-labelledby="heroesTitle">
+          <div class="section-heading">
+            <p class="eyebrow">Hero duo</p>
+            <h2 id="heroesTitle">Built for quick swaps and clever timing.</h2>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card water-card">
+              <span class="hero-portrait water-avatar" aria-hidden="true"></span>
+              <h3>Tide</h3>
+              <p>Fast on blue paths, steady through streams, and perfect for crystal chains over water.</p>
+            </article>
+            <article class="feature-card fire-card">
+              <span class="hero-portrait fire-avatar" aria-hidden="true"></span>
+              <h3>Ember</h3>
+              <p>Fearless across lava lanes, brighter on ruby routes, and quick near molten vents.</p>
+            </article>
+            <article class="feature-card portal-card">
+              <span class="portal-gem" aria-hidden="true"></span>
+              <h3>Portal Run</h3>
+              <p>The gate blooms only when the full crystal set is claimed before time runs out.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="world-section" id="world" aria-labelledby="worldTitle">
+          <div class="section-heading">
+            <p class="eyebrow">World feel</p>
+            <h2 id="worldTitle">A bright temple made for repeat runs.</h2>
+          </div>
+          <div class="world-tiles">
+            <article>
+              <span class="tile-number">01</span>
+              <h3>Split Platforms</h3>
+              <p>Element paths create little rhythm puzzles without slowing the action.</p>
+            </article>
+            <article>
+              <span class="tile-number">02</span>
+              <h3>Crystal Bursts</h3>
+              <p>Collectibles flash, pop, and keep the route readable at a glance.</p>
+            </article>
+            <article>
+              <span class="tile-number">03</span>
+              <h3>Fast Restarts</h3>
+              <p>One tap returns you to the start, keeping every attempt light and playful.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="settings-backdrop hidden" id="settingsBackdrop" aria-hidden="true">
+      <section
+        class="settings-modal"
+        id="settingsModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settingsTitle"
+        aria-describedby="settingsDescription"
+      >
+        <div class="settings-header">
+          <div>
+            <p class="eyebrow">Controls</p>
+            <h2 id="settingsTitle">Keyboard settings</h2>
+          </div>
+          <button class="icon-button" id="settingsClose" type="button" aria-label="Close settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+        <p class="settings-copy" id="settingsDescription">
+          Pick an action, then press the key you want to use. Your bindings are saved on this device.
+        </p>
+        <div class="binding-list" id="bindingList" aria-label="Keyboard bindings">
+          <button class="binding-row" type="button" data-bind-action="left">
+            <span><strong>Move left</strong><small>Walk Tide or Ember backward</small></span>
+            <kbd></kbd>
+          </button>
+          <button class="binding-row" type="button" data-bind-action="right">
+            <span><strong>Move right</strong><small>Run toward the portal</small></span>
+            <kbd></kbd>
+          </button>
+          <button class="binding-row" type="button" data-bind-action="jump">
+            <span><strong>Jump</strong><small>Hop platforms and ledges</small></span>
+            <kbd></kbd>
+          </button>
+          <button class="binding-row" type="button" data-bind-action="switch">
+            <span><strong>Switch hero</strong><small>Swap Tide and Ember</small></span>
+            <kbd></kbd>
+          </button>
+          <button class="binding-row" type="button" data-bind-action="start">
+            <span><strong>Start</strong><small>Begin or continue a run</small></span>
+            <kbd></kbd>
+          </button>
+          <button class="binding-row" type="button" data-bind-action="retry">
+            <span><strong>Retry</strong><small>Restart the current route</small></span>
+            <kbd></kbd>
+          </button>
+          <button class="binding-row" type="button" data-bind-action="waterHero">
+            <span><strong>Select Tide</strong><small>Choose the water hero</small></span>
+            <kbd></kbd>
+          </button>
+          <button class="binding-row" type="button" data-bind-action="fireHero">
+            <span><strong>Select Ember</strong><small>Choose the fire hero</small></span>
+            <kbd></kbd>
+          </button>
+        </div>
+        <p class="settings-status" id="settingsStatus" aria-live="polite">Select a binding to change it.</p>
+        <div class="settings-actions">
+          <button class="secondary-action" id="restoreBindings" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v6h6" /></svg>
+            Restore defaults
+          </button>
+          <button class="primary-action compact" id="settingsDone" type="button">Done</button>
+        </div>
+      </section>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
